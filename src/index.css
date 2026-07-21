@@ -81,3 +81,8 @@ html {
   border-color: rgba(245, 182, 0, 0.5);
   box-shadow: 0 0 15px rgba(245, 182, 0, 0.15);
 }
+
+@keyframes width-load {
+  from { width: 0%; }
+  to { width: 100%; }
+}

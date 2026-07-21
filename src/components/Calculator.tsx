@@ -1,305 +1,365 @@
 import { useState } from 'react';
-import { Sparkles, ArrowRight, ArrowLeft, RefreshCw, Leaf } from 'lucide-react';
+import { Leaf, RefreshCw, Send } from 'lucide-react';
 
 export default function Calculator() {
-  const [step, setStep] = useState(1);
-  const [profile, setProfile] = useState<'residencial' | 'comercial' | 'industrial' | 'investidor'>('residencial');
-  const [monthlyBill, setMonthlyBill] = useState(1200);
-  const [fundingPreference, setFundingPreference] = useState<'compra' | 'investimento'>('investimento');
+  const [step, setStep] = useState(1); // 1 = Input Form, 2 = Results Report
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    profile: 'comercial',
+    bill: 3500,
+    funding: 'investimento'
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Logic calculation variables
-  const solarPico = (monthlyBill / 135); // Estimated kWp based on monthly spending
-  
-  // Economy and payback calculations
+  // Calculation parameters
+  const solarPico = formData.bill / 140; // kWp
   let monthlySavings = 0;
   let payback = '';
-  let recommendedModel = '';
+  let modelText = '';
 
-  if (fundingPreference === 'compra') {
-    monthlySavings = monthlyBill * 0.90; // Up to 90% savings
-    payback = profile === 'residencial' ? '4.2 anos' : '3.8 anos';
-    recommendedModel = 'Aquisição Direta (Sistema Próprio)';
+  if (formData.funding === 'compra') {
+    monthlySavings = formData.bill * 0.90;
+    payback = formData.profile === 'residencial' ? '4.1 anos' : '3.6 anos';
+    modelText = 'Aquisição Direta (Usina Própria)';
   } else {
-    // Investment model (no initial investment)
-    monthlySavings = monthlyBill * 0.20; // 20% direct reduction immediately
-    payback = 'Retorno Imediato (Capex Zero)';
-    recommendedModel = 'Energia Solar por Investimento (Zero Capex)';
+    monthlySavings = formData.bill * 0.22; // 22% direct reduction
+    payback = 'Imediato (Capex Zero)';
+    modelText = 'Solar por Investimento (Zero Capex)';
   }
 
   const yearlySavings = monthlySavings * 12;
-  const tenYearSavings = yearlySavings * 10 * 1.08; // factoring in 8% energy inflation
-  const co2Offset = (solarPico * 12 * 0.42).toFixed(0); // kg of CO2 per year
-  const treesPlanted = (Number(co2Offset) / 10).toFixed(0); // 1 tree absorbs ~10kg of CO2 per year
+  const tenYearSavings = yearlySavings * 10 * 1.08; // 8% inflation factor
+  const co2Offset = (solarPico * 12 * 0.42).toFixed(0);
+  const treesPlanted = (Number(co2Offset) / 10).toFixed(0);
 
-  const handleNextStep = () => {
-    if (step < 3) setStep(step + 1);
-  };
-
-  const handlePrevStep = () => {
-    if (step > 1) setStep(step - 1);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setStep(2); // Move to results report
+    }, 1200);
   };
 
   const handleReset = () => {
     setStep(1);
-    setProfile('residencial');
-    setMonthlyBill(1200);
-    setFundingPreference('investimento');
-  };
-
-  const fillContactForm = () => {
-    // Fill values in the contact form by dispatching a custom event or focusing
-    const formElement = document.getElementById('contact');
-    if (formElement) {
-      formElement.scrollIntoView({ behavior: 'smooth' });
-      // We can also auto-select fields
-      const messageField = document.getElementById('contact-message') as HTMLTextAreaElement;
-      if (messageField) {
-        messageField.value = `Gostaria de uma proposta formal. Perfil: ${profile.toUpperCase()}, Gasto Mensal: R$ ${monthlyBill}, Modelo de interesse: ${fundingPreference === 'compra' ? 'Aquisição Direta' : 'Solar por Investimento'}.`;
-      }
-    }
+    setFormData({
+      name: '',
+      email: '',
+      phone: '',
+      profile: 'comercial',
+      bill: 3500,
+      funding: 'investimento'
+    });
   };
 
   return (
-    <section id="calculator" className="py-24 bg-transparent relative">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-7xl h-full pointer-events-none">
-        <div className="absolute top-10 right-10 w-96 h-96 bg-cyan-500/5 rounded-full blur-[100px]" />
-      </div>
-
-      <div className="max-w-4xl mx-auto px-6 relative z-10">
+    <section id="calculator" className="py-24 bg-transparent relative border-b border-white/5">
+      <div className="max-w-7xl mx-auto px-6 relative z-10">
         
-        {/* Header */}
-        <div className="text-center mb-16">
-          <span className="text-sm font-semibold text-electric-cyan uppercase tracking-wider">
-            Simulador de Viabilidade
-          </span>
-          <h2 className="font-display font-extrabold text-4xl text-white mt-3 mb-6">
-            Calcule sua Economia em Poucos Cliques
-          </h2>
-          <p className="text-slate-400 text-base max-w-2xl mx-auto">
-            Descubra o tamanho recomendado para sua usina, a economia estimada de energia e o modelo financeiro mais adequado ao seu bolso.
-          </p>
-        </div>
-
-        {/* Wizard Container */}
-        <div className="glass-panel border border-white/5 rounded-3xl overflow-hidden shadow-2xl">
+        {/* Main Grid: Form on Left/Right, Hologram on Right */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           
-          {/* Progress Bar */}
-          <div className="w-full h-1 bg-white/5 relative">
-            <div 
-              className="absolute h-full bg-gradient-to-r from-electric-cyan to-electric-emerald transition-all duration-300"
-              style={{ width: `${(step / 3) * 100}%` }}
-            />
-          </div>
+          {/* Column 1: Simulator Card (Form / Results) */}
+          <div className="lg:col-span-7 text-left">
+            <div className="glass-panel p-8 sm:p-10 rounded-3xl border border-white/5 shadow-2xl relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-electric-cyan/5 rounded-full blur-2xl pointer-events-none" />
 
-          <div className="p-8 sm:p-12 text-left">
-            
-            {/* STEP 1: Profile Selection */}
-            {step === 1 && (
-              <div className="space-y-8">
-                <div>
-                  <span className="text-xs font-mono text-slate-400">PASSO 01 DE 03</span>
-                  <h3 className="font-display font-bold text-2xl text-white mt-2">Qual é o seu perfil de consumo?</h3>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {[
-                    { id: 'residencial', title: 'Residencial', desc: 'Casas, condomínios e pequenas propriedades.' },
-                    { id: 'comercial', title: 'Comercial', desc: 'Lojas, escritórios, hotéis e clínicas.' },
-                    { id: 'industrial', title: 'Industrial', desc: 'Fábricas, galpões e grandes infraestruturas.' },
-                    { id: 'investidor', title: 'Investidor', desc: 'Busca aplicar capital em ativos de energia.' }
-                  ].map((p) => (
-                    <button
-                      key={p.id}
-                      onClick={() => setProfile(p.id as any)}
-                      className={`p-6 rounded-2xl border text-left transition-all cursor-pointer ${
-                        profile === p.id
-                          ? 'bg-cyan-500/10 border-electric-cyan text-white shadow-[0_0_15px_rgba(0,229,255,0.1)]'
-                          : 'bg-white/5 border-white/5 text-slate-400 hover:text-slate-200 hover:bg-white/10'
-                      }`}
-                    >
-                      <h4 className="font-semibold text-lg text-white mb-2">{p.title}</h4>
-                      <p className="text-xs text-slate-400 leading-relaxed">{p.desc}</p>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* STEP 2: Monthly Bill Input & Funding Preference */}
-            {step === 2 && (
-              <div className="space-y-8">
-                <div>
-                  <span className="text-xs font-mono text-slate-400">PASSO 02 DE 03</span>
-                  <h3 className="font-display font-bold text-2xl text-white mt-2">Consumo mensal e Modelo de Contratação</h3>
-                </div>
-
-                {/* Slider */}
-                <div className="space-y-4">
-                  <div className="flex justify-between items-end">
-                    <span className="text-sm font-semibold text-slate-300">Gasto Médio Mensal com Energia:</span>
-                    <span className="text-2xl font-display font-bold text-electric-cyan">
-                      R$ {monthlyBill.toLocaleString('pt-BR')}
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min="300"
-                    max="50000"
-                    step="100"
-                    value={monthlyBill}
-                    onChange={(e) => setMonthlyBill(Number(e.target.value))}
-                    className="w-full h-2 rounded-lg bg-slate-800 appearance-none cursor-pointer accent-electric-cyan"
-                  />
-                  <div className="flex justify-between text-xs text-slate-500">
-                    <span>R$ 300</span>
-                    <span>R$ 25.000</span>
-                    <span>R$ 50.000</span>
-                  </div>
-                </div>
-
-                {/* Funding Preference */}
-                <div className="space-y-4 pt-4 border-t border-white/5">
-                  <h4 className="text-sm font-semibold text-slate-300">Como prefere estruturar a operação?</h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <button
-                      onClick={() => setFundingPreference('investimento')}
-                      className={`p-5 rounded-xl border text-left transition-all cursor-pointer ${
-                        fundingPreference === 'investimento'
-                          ? 'bg-emerald-500/10 border-electric-emerald text-white'
-                          : 'bg-white/5 border-white/5 text-slate-400 hover:text-slate-200'
-                      }`}
-                    >
-                      <h5 className="font-semibold text-white mb-1">Sem Investimento (Capex Zero)</h5>
-                      <p className="text-xs text-slate-400">Investidores pagam a usina, você divide a economia.</p>
-                    </button>
-                    <button
-                      onClick={() => setFundingPreference('compra')}
-                      className={`p-5 rounded-xl border text-left transition-all cursor-pointer ${
-                        fundingPreference === 'compra'
-                          ? 'bg-cyan-500/10 border-electric-cyan text-white'
-                          : 'bg-white/5 border-white/5 text-slate-400 hover:text-slate-200'
-                      }`}
-                    >
-                      <h5 className="font-semibold text-white mb-1">Aquisição Própria</h5>
-                      <p className="text-xs text-slate-400">Você adquire o sistema e colhe 100% da economia.</p>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* STEP 3: Results Summary */}
-            {step === 3 && (
-              <div className="space-y-8">
-                <div className="flex justify-between items-start">
+              {step === 1 ? (
+                /* Form Inputs Step */
+                <form onSubmit={handleSubmit} className="space-y-6">
                   <div>
-                    <span className="text-xs font-mono text-slate-400">RELATÓRIO ESTIMADO</span>
-                    <h3 className="font-display font-bold text-2xl text-white mt-2">Sua Análise Energética</h3>
+                    <span className="text-xs font-bold text-electric-cyan uppercase tracking-wider block mb-2">
+                      Simulador de Viabilidade
+                    </span>
+                    <h3 className="font-display font-black text-3xl text-white leading-tight mb-3">
+                      DESCUBRA O POTENCIAL DA SUA ECONOMIA.
+                    </h3>
+                    <p className="text-slate-400 text-xs">
+                      Simule gratuitamente e receba uma análise de viabilidade detalhada e personalizada da sua fatura de energia.
+                    </p>
                   </div>
-                  <button 
-                    onClick={handleReset}
-                    className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-electric-cyan transition-colors bg-white/5 px-3 py-1.5 rounded-lg border border-white/5 cursor-pointer"
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* Name */}
+                    <div className="space-y-1.5 text-left">
+                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Seu Nome</label>
+                      <input
+                        type="text"
+                        required
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        placeholder="Ex: Carlos Souza"
+                        className="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-white/10 focus:border-electric-cyan text-white text-xs outline-none transition-colors placeholder:text-slate-600"
+                      />
+                    </div>
+
+                    {/* Email */}
+                    <div className="space-y-1.5 text-left">
+                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Seu E-mail</label>
+                      <input
+                        type="email"
+                        required
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        placeholder="carlos@empresa.com"
+                        className="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-white/10 focus:border-electric-cyan text-white text-xs outline-none transition-colors placeholder:text-slate-600"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* Phone */}
+                    <div className="space-y-1.5 text-left">
+                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">WhatsApp / Celular</label>
+                      <input
+                        type="tel"
+                        required
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        placeholder="(11) 99999-9999"
+                        className="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-white/10 focus:border-electric-cyan text-white text-xs outline-none transition-colors placeholder:text-slate-600"
+                      />
+                    </div>
+
+                    {/* Profile */}
+                    <div className="space-y-1.5 text-left">
+                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Perfil de Consumo</label>
+                      <select
+                        value={formData.profile}
+                        onChange={(e) => setFormData({ ...formData, profile: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-white/10 focus:border-electric-cyan text-white text-xs outline-none transition-colors cursor-pointer"
+                      >
+                        <option value="residencial">Residencial</option>
+                        <option value="comercial">Comercial / Comércio</option>
+                        <option value="industrial">Industrial / Fábrica</option>
+                        <option value="investidor">Investidor</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Monthly Spend Slider */}
+                  <div className="space-y-3 pt-3 border-t border-white/5">
+                    <div className="flex justify-between items-end">
+                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Gasto Mensal Atual</label>
+                      <span className="text-lg font-display font-black text-electric-cyan">
+                        R$ {formData.bill.toLocaleString('pt-BR')}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min="300"
+                      max="40000"
+                      step="100"
+                      value={formData.bill}
+                      onChange={(e) => setFormData({ ...formData, bill: Number(e.target.value) })}
+                      className="w-full h-1.5 rounded-lg bg-slate-800 appearance-none cursor-pointer accent-electric-cyan"
+                    />
+                    <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+                      <span>R$ 300</span>
+                      <span>R$ 20.000</span>
+                      <span>R$ 40.000</span>
+                    </div>
+                  </div>
+
+                  {/* Mode Selector */}
+                  <div className="space-y-2 pt-3 border-t border-white/5">
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Modelo de Preferência</label>
+                    <div className="grid grid-cols-2 gap-4">
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, funding: 'investimento' })}
+                        className={`py-2.5 px-4 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                          formData.funding === 'investimento'
+                            ? 'bg-cyan-500/5 border-electric-cyan text-white'
+                            : 'bg-transparent border-white/5 text-slate-400 hover:text-slate-200'
+                        }`}
+                      >
+                        Investimento Zero (Aluguel/Performance)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, funding: 'compra' })}
+                        className={`py-2.5 px-4 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                          formData.funding === 'compra'
+                            ? 'bg-cyan-500/5 border-electric-cyan text-white'
+                            : 'bg-transparent border-white/5 text-slate-400 hover:text-slate-200'
+                        }`}
+                      >
+                        Aquisição Direta (Usina Própria)
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Submit Button */}
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full py-4 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-950 bg-electric-cyan hover:bg-[#ffc21a] shadow-[0_0_20px_rgba(245,182,0,0.2)] disabled:bg-slate-800 disabled:text-slate-500 transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <RefreshCw className="w-3.5 h-3.5" /> Refazer
+                    {isSubmitting ? (
+                      <>
+                        <svg className="animate-spin h-4 w-4 text-slate-950" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Calculando viabilidade...
+                      </>
+                    ) : (
+                      <>
+                        Iniciar Simulação Gratuita &rarr;
+                      </>
+                    )}
+                  </button>
+                </form>
+              ) : (
+                /* Results Display Step */
+                <div className="space-y-6">
+                  <div className="flex justify-between items-start border-b border-white/5 pb-4">
+                    <div>
+                      <span className="text-[10px] font-bold text-electric-cyan uppercase tracking-wider">Viabilidade Estimada</span>
+                      <h3 className="font-display font-black text-2xl text-white mt-1">Olá, {formData.name}</h3>
+                    </div>
+                    <button 
+                      onClick={handleReset}
+                      className="flex items-center gap-1 text-xs text-slate-400 hover:text-electric-cyan transition-colors bg-white/5 px-2.5 py-1.5 rounded-lg border border-white/5 cursor-pointer"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" /> Refazer
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="bg-white/5 p-4 rounded-xl border border-white/5">
+                      <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block mb-1">Economia Mensal Estimada</span>
+                      <span className="text-2xl font-display font-black text-electric-cyan">
+                        R$ {monthlySavings.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
+                      </span>
+                    </div>
+                    <div className="bg-white/5 p-4 rounded-xl border border-white/5">
+                      <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block mb-1">Economia Acumulada (10 anos)</span>
+                      <span className="text-2xl font-display font-black text-electric-cyan">
+                        R$ {tenYearSavings.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="bg-slate-900/60 p-5 rounded-xl border border-white/5 space-y-3">
+                    <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Dimensionamento Preliminar</h4>
+                    <div className="grid grid-cols-2 gap-4 text-xs">
+                      <div>
+                        <span className="text-slate-400 block text-[9px] uppercase tracking-wider">Potência Recomendada</span>
+                        <span className="font-bold text-white text-sm">{solarPico.toFixed(1)} kWp</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-400 block text-[9px] uppercase tracking-wider">Retorno do Investimento</span>
+                        <span className="font-bold text-white text-sm">{payback}</span>
+                      </div>
+                    </div>
+                    <div className="pt-2 border-t border-white/5 text-xs text-slate-300">
+                      <span className="text-slate-400 text-[9px] block uppercase tracking-wider mb-0.5">Modelo Financeiro Recomendado</span>
+                      <span className="font-semibold">{modelText}</span>
+                    </div>
+                  </div>
+
+                  {/* Ecological impact */}
+                  <div className="p-4 rounded-xl bg-[#f5b600]/5 border border-[#f5b600]/20 flex items-center justify-between gap-4">
+                    <div className="flex gap-3 items-center">
+                      <div className="p-2.5 rounded-lg bg-[#f5b600]/10 text-electric-cyan">
+                        <Leaf className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h5 className="font-bold text-sm text-white">Impacto Sustentável Anual</h5>
+                        <p className="text-[10px] text-slate-400 leading-none mt-1">Estimativa de redução carbônica do seu projeto.</p>
+                      </div>
+                    </div>
+                    <div className="flex gap-6 text-right">
+                      <div>
+                        <span className="text-sm font-bold text-white block">{co2Offset} kg</span>
+                        <span className="text-[9px] text-slate-400 uppercase">CO₂ Evitado</span>
+                      </div>
+                      <div>
+                        <span className="text-sm font-bold text-white block">{treesPlanted}</span>
+                        <span className="text-[9px] text-slate-400 uppercase">Árvores Salvas</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => {
+                      const formContact = document.getElementById('contact');
+                      if (formContact) formContact.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="w-full py-4 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-950 bg-electric-cyan hover:bg-[#ffc21a] shadow-[0_0_20px_rgba(245,182,0,0.2)] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    Confirmar Estudo Técnico Completo <Send className="w-3.5 h-3.5 text-slate-950" />
                   </button>
                 </div>
-
-                {/* Main Savings Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="bg-white/5 p-5 rounded-2xl border border-white/5">
-                    <span className="text-xs text-slate-400 font-semibold block mb-1">ECONOMIA MENSAL</span>
-                    <span className="text-2xl font-display font-extrabold text-electric-cyan">
-                      R$ {monthlySavings.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
-                    </span>
-                  </div>
-                  <div className="bg-white/5 p-5 rounded-2xl border border-white/5">
-                    <span className="text-xs text-slate-400 font-semibold block mb-1">ECONOMIA EM 10 ANOS</span>
-                    <span className="text-2xl font-display font-extrabold text-electric-emerald">
-                      R$ {tenYearSavings.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
-                    </span>
-                  </div>
-                  <div className="bg-white/5 p-5 rounded-2xl border border-white/5">
-                    <span className="text-xs text-slate-400 font-semibold block mb-1">RETORNO ESTIMADO</span>
-                    <span className="text-lg font-display font-extrabold text-white">
-                      {payback}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Tech Specs Panel */}
-                <div className="bg-slate-900/60 p-6 rounded-2xl border border-white/5 space-y-4">
-                  <h4 className="font-semibold text-sm text-slate-300 border-b border-white/5 pb-2">Especificações da Solução Sugerida</h4>
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <span className="text-slate-400 block text-xs">MODELO SUGERIDO</span>
-                      <span className="font-semibold text-white">{recommendedModel}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400 block text-xs">POTÊNCIA ESTIMADA</span>
-                      <span className="font-semibold text-white">{solarPico.toFixed(1)} kWp</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Environmental Impact Widget */}
-                <div className="p-6 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="flex gap-3 items-center">
-                    <div className="p-2.5 rounded-lg bg-emerald-500/10 text-electric-emerald">
-                      <Leaf className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <h5 className="font-semibold text-sm text-white">Compensação Ambiental</h5>
-                      <p className="text-xs text-slate-400">Seu impacto ecológico anual gerado.</p>
-                    </div>
-                  </div>
-                  <div className="flex justify-around items-center border-t sm:border-t-0 sm:border-l border-emerald-500/20 pt-4 sm:pt-0">
-                    <div className="text-center">
-                      <span className="text-lg font-bold text-white block">{co2Offset} kg</span>
-                      <span className="text-xs text-slate-400">CO₂ Reduzido</span>
-                    </div>
-                    <div className="text-center">
-                      <span className="text-lg font-bold text-white block">{treesPlanted}</span>
-                      <span className="text-xs text-slate-400">Árvores Plantadas</span>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-            )}
-
-            {/* Navigation Buttons inside footer of calculator */}
-            <div className="mt-10 pt-6 border-t border-white/5 flex justify-between">
-              {step > 1 ? (
-                <button
-                  onClick={handlePrevStep}
-                  className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white bg-white/5 border border-white/10 hover:bg-white/10 transition-colors cursor-pointer"
-                >
-                  <ArrowLeft className="w-4 h-4" /> Voltar
-                </button>
-              ) : (
-                <div />
-              )}
-
-              {step < 3 ? (
-                <button
-                  onClick={handleNextStep}
-                  className="flex items-center gap-1.5 px-6 py-3 rounded-xl text-sm font-bold text-slate-950 bg-electric-cyan hover:bg-cyan-400 shadow-[0_0_15px_rgba(0,229,255,0.2)] transition-colors cursor-pointer"
-                >
-                  Próximo <ArrowRight className="w-4 h-4" />
-                </button>
-              ) : (
-                <button
-                  onClick={fillContactForm}
-                  className="flex items-center gap-1.5 px-8 py-3.5 rounded-xl text-sm font-bold text-slate-950 bg-electric-cyan hover:bg-cyan-400 shadow-[0_0_20px_rgba(0,229,255,0.3)] transition-colors cursor-pointer"
-                >
-                  Solicitar Proposta Formal <Sparkles className="w-4 h-4 text-slate-950" />
-                </button>
               )}
             </div>
-
           </div>
-        </div>
 
+          {/* Column 2: Holographic 3D House SVG Visual */}
+          <div className="lg:col-span-5 flex justify-center items-center h-[400px] relative">
+            {/* Background cyan nebula glow */}
+            <div className="absolute w-80 h-80 rounded-full bg-electric-cyan/5 blur-[100px] pointer-events-none" />
+
+            {/* Futuristic 3D Hologram Cube Container */}
+            <div className="relative w-full max-w-[340px] h-[340px] flex items-center justify-center animate-bounce-slow">
+              
+              <svg viewBox="0 0 400 400" className="w-full h-full text-electric-cyan select-none">
+                
+                {/* 1. Perspective Glass Cube Cage */}
+                {/* Back lines */}
+                <polygon points="200,80 340,150 200,220 60,150" fill="none" stroke="rgba(245,182,0,0.15)" strokeWidth="1" strokeDasharray="3 3" />
+                <line x1="60" y1="150" x2="60" y2="270" stroke="rgba(245,182,0,0.15)" strokeWidth="1" strokeDasharray="3 3" />
+                <line x1="340" y1="150" x2="340" y2="270" stroke="rgba(245,182,0,0.15)" strokeWidth="1" strokeDasharray="3 3" />
+                <line x1="200" y1="80" x2="200" y2="200" stroke="rgba(245,182,0,0.15)" strokeWidth="1" strokeDasharray="3 3" />
+                
+                {/* 2. House Silhouette Inside */}
+                {/* House Base Platform */}
+                <polygon points="200,210 270,245 200,280 130,245" fill="rgba(27, 38, 59, 0.4)" stroke="rgba(245, 182, 0, 0.3)" strokeWidth="1" />
+                
+                {/* House walls in isometric perspective */}
+                <polygon points="150,225 200,250 200,215 150,190" fill="rgba(27, 38, 59, 0.6)" stroke="#f5b600" strokeWidth="1.2" />
+                <polygon points="200,250 250,225 250,190 200,215" fill="rgba(27, 38, 59, 0.7)" stroke="#f5b600" strokeWidth="1.2" />
+                
+                {/* House roof */}
+                <polygon points="140,185 200,215 200,180 140,150" fill="rgba(245, 182, 0, 0.1)" stroke="#f5b600" strokeWidth="1.5" />
+                <polygon points="200,215 260,185 260,150 200,180" fill="rgba(245, 182, 0, 0.2)" stroke="#f5b600" strokeWidth="1.5" />
+                
+                {/* Solar panels grid layout on roof */}
+                <polygon points="205,182 250,160 250,172 205,194" fill="rgba(27, 38, 59, 0.9)" stroke="#f5b600" strokeWidth="0.8" />
+                
+                {/* Glowing windows (energy aura) */}
+                <rect x="165" y="202" width="10" height="12" fill="#ffffff" className="animate-pulse" style={{ transform: 'skewY(26deg)' }} />
+                <rect x="220" y="202" width="10" height="12" fill="#ffffff" className="animate-pulse" style={{ transform: 'skewY(-26deg)' }} />
+
+                {/* 3. Front lines of Glass Cube (draw on top of house) */}
+                <polygon points="200,200 340,270 200,340 60,270" fill="none" stroke="#f5b600" strokeWidth="1.5" className="drop-shadow-[0_0_8px_rgba(245,182,0,0.3)]" />
+                <line x1="60" y1="270" x2="200" y2="340" stroke="#f5b600" strokeWidth="1.5" />
+                <line x1="340" y1="270" x2="200" y2="340" stroke="#f5b600" strokeWidth="1.5" />
+                <line x1="200" y1="200" x2="200" y2="340" stroke="#f5b600" strokeWidth="1.5" />
+
+                {/* Floating energy particle spheres rising inside */}
+                <circle cx="160" cy="170" r="3" fill="#ffffff" className="animate-ping" />
+                <circle cx="240" cy="140" r="2.5" fill="#f5b600" className="animate-ping" style={{ animationDelay: '1s' }} />
+                <circle cx="200" cy="100" r="2" fill="#f5b600" className="animate-ping" style={{ animationDelay: '0.5s' }} />
+                
+                {/* Laser scan line overlay */}
+                <line x1="50" y1="180" x2="350" y2="180" stroke="rgba(245, 182, 0, 0.25)" strokeWidth="1" strokeDasharray="5 5" className="animate-pulse" />
+              </svg>
+
+              {/* Float helper label */}
+              <div className="absolute bottom-2 bg-obsidian-dark/95 border border-[#f5b600]/20 rounded-lg px-3 py-1 text-[9px] font-mono text-slate-300 backdrop-blur-md uppercase tracking-widest">
+                Modelo Holográfico 3D
+              </div>
+
+            </div>
+          </div>
+
+        </div>
       </div>
     </section>
   );

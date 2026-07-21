@@ -1,103 +1,145 @@
-import { Sun, Battery, Zap, Shield, Cpu, Activity } from 'lucide-react';
+import { Sun, Battery, Zap, Gauge, BarChart3, Factory, Building2, Tractor, ShieldCheck } from 'lucide-react';
 
 export default function Solutions() {
-  const solutions = [
+  const categories = [
     {
       icon: <Sun className="w-6 h-6 text-electric-cyan" />,
-      title: "Energia Solar Fotovoltaica",
-      description: "Do dimensionamento técnico e homologação à instalação e monitoramento em tempo real. Soluções de alta performance para residências, empresas, indústrias e agronegócio.",
-      details: ["Estudo de viabilidade técnica", "Projetos e Homologação na concessionária", "Instalação técnica especializada", "Monitoramento via App 24/7"]
+      title: "Energia Solar",
+      description: "Projetos fotovoltaicos personalizados para máxima geração e retorno financeiro imediato."
     },
     {
-      icon: <Battery className="w-6 h-6 text-electric-emerald" />,
-      title: "BESS — Armazenamento de Energia",
-      description: "Bancos de baterias inteligentes para backup automático em quedas de rede, Peak Shaving (redução de pico de demanda) e armazenamento do excedente solar diurno para uso à noite.",
-      details: ["Backup crítico imediato", "Peak Shaving corporativo", "Microrredes e sistemas híbridos", "Integração inteligente com painéis"]
+      icon: <Battery className="w-6 h-6 text-electric-cyan" />,
+      title: "Armazenamento (BESS)",
+      description: "Sistemas inteligentes de armazenamento para segurança, estabilidade e redução de pico de demanda."
     },
     {
-      icon: <Zap className="w-6 h-6 text-blue-400" />,
-      title: "Mobilidade Elétrica (AC / DC)",
-      description: "Portfólio completo de carregadores para veículos elétricos. De wallboxes residenciais (AC) a carregadores rápidos e ultrarrápidos de corrente contínua (DC) para frotas e comércios.",
-      details: ["Wallboxes residenciais inteligentes", "Carregadores corporativos AC", "Estações DC rápidas e ultrarrápidas", "Compatibilidade universal de plugs"]
+      icon: <Zap className="w-6 h-6 text-electric-cyan" />,
+      title: "Mobilidade Elétrica",
+      description: "Soluções de recarga completas para residências, condomínios, frotas e estacionamentos."
     },
     {
-      icon: <Shield className="w-6 h-6 text-purple-400" />,
-      title: "Projeto Turn-Key (Pontos de Recarga)",
-      description: "Entregamos a infraestrutura de recarga pronta para uso. Cuidamos do projeto elétrico, cabeamento estruturado, proteções, obra civil, comissionamento e sinalização visual.",
-      details: ["Infraestrutura e cabeamento", "Quadros de distribuição dedicados", "Pintura e adequação civil", "Homologação e treinamento"]
+      icon: <Gauge className="w-6 h-6 text-electric-cyan" />,
+      title: "Eficiência Energética",
+      description: "Gestão e otimização do consumo para reduzir desperdícios e aumentar a performance operacional."
     },
     {
-      icon: <Cpu className="w-6 h-6 text-pink-400" />,
-      title: "Integração Solar + Veículo Elétrico",
-      description: "Projetamos sistemas de geração considerando o consumo do seu veículo elétrico. Abasteça seu automóvel de forma 100% sustentável e reduza seu custo de combustível a quase zero.",
-      details: ["Dimensionamento integrado", "Otimização de consumo no telhado", "Independência total de combustíveis", "Retorno de investimento acelerado"]
+      icon: <BarChart3 className="w-6 h-6 text-electric-cyan" />,
+      title: "Inteligência Energética",
+      description: "Monitoramento de dados em tempo real para auditoria de faturas e decisões estratégicas de mercado."
+    }
+  ];
+
+  const segments = [
+    {
+      id: "industrial",
+      icon: <Factory className="w-6 h-6 text-electric-cyan" />,
+      title: "Industrial",
+      description: "Soluções robustas de alta potência e contratos sob medida para indústrias que não podem parar.",
+      gradient: "from-[#1b263b]/90 via-[#0d1b2a]/95 to-[#0d1b2a]/100"
     },
     {
-      icon: <Activity className="w-6 h-6 text-amber-400" />,
-      title: "Carregadores Inteligentes & EMS",
-      description: "Equipamentos de recarga de última geração conectados a sistemas de gerenciamento ativo. Permitem balanceamento de carga dinâmico e priorização do uso de energia solar direta.",
-      details: ["Priorização de energia solar", "Balanceamento de carga dinâmico", "Controle e agendamento via aplicativo", "Relatórios e rateio em condomínios"]
+      id: "comercial",
+      icon: <Building2 className="w-6 h-6 text-electric-cyan" />,
+      title: "Comercial",
+      description: "Reduza custos fixos operacionais e aumente a sustentabilidade e apelo ecológico do seu negócio.",
+      gradient: "from-[#1b263b]/90 via-[#0d1b2a]/95 to-[#0d1b2a]/100"
+    },
+    {
+      id: "agronegocio",
+      icon: <Tractor className="w-6 h-6 text-electric-cyan" />,
+      title: "Agronegócio",
+      description: "Garantia de energia confiável e autônoma para sistemas de irrigação, ordenha, armazenagem e produção.",
+      gradient: "from-[#1b263b]/90 via-[#0d1b2a]/95 to-[#0d1b2a]/100"
+    },
+    {
+      id: "condominios",
+      icon: <ShieldCheck className="w-6 h-6 text-electric-cyan" />,
+      title: "Condomínios",
+      description: "Infraestrutura compartilhada de recarga veicular com rateio inteligente e usinas solares integradas.",
+      gradient: "from-[#1b263b]/90 via-[#0d1b2a]/95 to-[#0d1b2a]/100"
     }
   ];
 
   return (
-    <section id="solutions" className="py-24 bg-transparent relative overflow-hidden">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-7xl h-full pointer-events-none">
-        <div className="absolute top-1/4 left-10 w-72 h-72 bg-electric-cyan/5 rounded-full blur-[100px]" />
-        <div className="absolute bottom-1/4 right-10 w-72 h-72 bg-purple-500/5 rounded-full blur-[100px]" />
-      </div>
-
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
-        
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-20">
-          <span className="text-sm font-semibold text-electric-cyan uppercase tracking-wider">
-            Área 01 — Soluções Energéticas
-          </span>
-          <h2 className="font-display font-extrabold text-4xl sm:text-5xl text-white mt-3 mb-6">
-            Construindo o Ecossistema do Amanhã
-          </h2>
-          <p className="text-slate-400 text-lg">
-            Combinamos geração, acúmulo e consumo inteligente em soluções de engenharia completas para pessoas, condomínios e negócios.
-          </p>
+    <div className="bg-transparent relative">
+      
+      {/* SECTION 1: Technology Categories Grid (Horizontal Cards below Hero) */}
+      <section className="py-16 border-b border-white/5 relative z-10">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
+            {categories.map((cat, idx) => (
+              <div 
+                key={idx}
+                className="glass-panel glass-panel-hover p-6 rounded-2xl flex flex-col items-start text-left group"
+              >
+                {/* Minimal line icon */}
+                <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 group-hover:border-electric-cyan/30 transition-all mb-5">
+                  {cat.icon}
+                </div>
+                <h3 className="font-display font-extrabold text-sm text-white uppercase tracking-wider mb-2">
+                  {cat.title}
+                </h3>
+                <p className="text-slate-400 text-xs leading-relaxed">
+                  {cat.description}
+                </p>
+                <div className="mt-4 text-xs font-bold text-electric-cyan group-hover:translate-x-1 transition-transform cursor-pointer inline-flex items-center gap-1">
+                  Saiba mais &rarr;
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
+      </section>
 
-        {/* Grid Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {solutions.map((item, index) => (
-            <div 
-              key={index}
-              className="glass-panel glass-panel-hover p-8 rounded-2xl flex flex-col justify-between text-left group"
-            >
-              <div>
-                {/* Icon Circle */}
-                <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 group-hover:border-white/20 transition-all mb-6">
-                  {item.icon}
+      {/* SECTION 2: Segment-specific Solutions */}
+      <section id="segments" className="py-24 border-b border-white/5 relative z-10">
+        <div className="max-w-7xl mx-auto px-6">
+          {/* Header */}
+          <div className="text-left max-w-3xl mb-16">
+            <span className="text-xs font-bold text-electric-cyan bg-electric-cyan/10 px-3 py-1 rounded-full uppercase tracking-wider">
+              Tecnologia para todos os setores
+            </span>
+            <h2 className="font-display font-black text-4xl sm:text-5xl text-white mt-4 mb-5">
+              SOLUÇÕES SOB MEDIDA PARA CADA REALIDADE.
+            </h2>
+            <p className="text-slate-400 text-base">
+              Desenvolvemos engenharia integrada e inteligência financeira customizadas para atender os requisitos de cada mercado.
+            </p>
+          </div>
+
+          {/* Segments Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {segments.map((seg, idx) => (
+              <div 
+                key={idx}
+                className="glass-panel group relative overflow-hidden rounded-2xl border border-white/5 hover:border-electric-cyan/30 transition-all duration-300 p-8 h-[250px] flex flex-col justify-between text-left shadow-2xl"
+              >
+                {/* Background Tech design/gradient */}
+                <div className="absolute inset-0 bg-gradient-to-br from-[#1b263b]/10 to-[#0d1b2a]/90 z-0" />
+                <div className="absolute bottom-0 right-0 w-24 h-24 bg-electric-cyan/5 rounded-full blur-2xl pointer-events-none group-hover:bg-electric-cyan/10 transition-colors" />
+
+                <div className="relative z-10 space-y-4">
+                  <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 group-hover:border-electric-cyan/30 transition-colors">
+                    {seg.icon}
+                  </div>
+                  <h3 className="font-display font-black text-xl text-white tracking-wide">
+                    {seg.title}
+                  </h3>
+                  <p className="text-slate-400 text-xs leading-relaxed max-w-xs">
+                    {seg.description}
+                  </p>
                 </div>
 
-                <h3 className="font-display font-bold text-xl text-white mb-4">
-                  {item.title}
-                </h3>
-                
-                <p className="text-slate-400 text-sm leading-relaxed mb-6">
-                  {item.description}
-                </p>
+                <div className="relative z-10 text-xs font-bold text-electric-cyan group-hover:translate-x-1.5 transition-transform cursor-pointer">
+                  Explorar Setor &rarr;
+                </div>
               </div>
+            ))}
+          </div>
 
-              {/* Specs Check */}
-              <ul className="space-y-2 border-t border-white/5 pt-4">
-                {item.details.map((detail, idx) => (
-                  <li key={idx} className="flex items-center gap-2 text-xs text-slate-300">
-                    <span className="w-1.5 h-1.5 rounded-full bg-electric-cyan" />
-                    {detail}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
         </div>
+      </section>
 
-      </div>
-    </section>
+    </div>
   );
 }
