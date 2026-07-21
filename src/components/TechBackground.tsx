@@ -12,8 +12,18 @@ interface Trace {
   isActive: boolean;     // Highlighted by mouse proximity
 }
 
-export default function TechBackground() {
+interface TechBackgroundProps {
+  isSolar?: boolean;
+}
+
+export default function TechBackground({ isSolar = true }: TechBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const isSolarRef = useRef(isSolar);
+
+  // Sync ref to avoid rebuilding useEffect dependencies
+  useEffect(() => {
+    isSolarRef.current = isSolar;
+  }, [isSolar]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -51,81 +61,53 @@ export default function TechBackground() {
 
     window.addEventListener('resize', handleResize);
     window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseleave', handleMouseLeave);
+    document.addEventListener('mouseleave', handleMouseLeave);
 
-    // Helper to interpolate between points for moving pulse
+    // Get point on a multi-segment line based on total length progress (0 to 1)
     const getPointOnPath = (points: Point[], progress: number): Point => {
       if (points.length < 2) return points[0] || { x: 0, y: 0 };
-
-      // Calculate total path length
-      const lengths: number[] = [];
-      let totalLength = 0;
-      for (let i = 0; i < points.length - 1; i++) {
-        const dx = points[i + 1].x - points[i].x;
-        const dy = points[i + 1].y - points[i].y;
-        const len = Math.sqrt(dx * dx + dy * dy);
-        lengths.push(len);
-        totalLength += len;
-      }
-
-      const targetLen = progress * totalLength;
-      let currentLen = 0;
-
-      for (let i = 0; i < lengths.length; i++) {
-        if (currentLen + lengths[i] >= targetLen) {
-          const segmentProgress = (targetLen - currentLen) / lengths[i];
-          const p1 = points[i];
-          const p2 = points[i + 1];
-          return {
-            x: p1.x + (p2.x - p1.x) * segmentProgress,
-            y: p1.y + (p2.y - p1.y) * segmentProgress,
-          };
-        }
-        currentLen += lengths[i];
-      }
-
-      return points[points.length - 1];
+      
+      const numSegments = points.length - 1;
+      const targetSegment = Math.floor(progress * numSegments);
+      const segmentProgress = (progress * numSegments) % 1;
+      
+      const start = points[Math.min(targetSegment, numSegments - 1)];
+      const end = points[Math.min(targetSegment + 1, numSegments)];
+      
+      return {
+        x: start.x + (end.x - start.x) * segmentProgress,
+        y: start.y + (end.y - start.y) * segmentProgress,
+      };
     };
 
-    // Initialize PCB-style traces
+    // Initialize random geometric paths representing copper PCB traces
     const initTraces = () => {
       traces = [];
-      const numTraces = Math.max(15, Math.floor((width * height) / 40000));
-      const traceLimit = Math.min(numTraces, 35); // Cap to preserve CPU performance
+      const numTraces = Math.min(25, Math.floor(width / 50)); // Responsive count
 
-      for (let i = 0; i < traceLimit; i++) {
-        // Start random position
-        const startX = Math.random() * width;
-        const startY = Math.random() * height;
+      for (let i = 0; i < numTraces; i++) {
+        const points: Point[] = [];
         
-        const points: Point[] = [{ x: startX, y: startY }];
-        
-        // Pick initial direction (horizontal or vertical)
+        // Random starting point
+        let currentX = Math.random() * width;
+        let currentY = Math.random() * height;
+        points.push({ x: currentX, y: currentY });
+
+        // Add 3-5 random geometric orthogonal/diagonal segments (45 or 90 degrees)
+        const segments = Math.floor(Math.random() * 3) + 3;
         let isHorizontal = Math.random() > 0.5;
-        let currentX = startX;
-        let currentY = startY;
 
-        // Number of segments in trace (usually 2 or 3)
-        const segmentsCount = Math.floor(Math.random() * 2) + 2;
+        for (let s = 0; s < segments; s++) {
+          const length = Math.random() * 120 + 50;
+          const direction = Math.random() > 0.5 ? 1 : -1;
 
-        for (let j = 0; j < segmentsCount; j++) {
-          const length = Math.random() * 100 + 60; // Segment length
-          const dir = Math.random() > 0.5 ? 1 : -1;
-
-          if (j === 1) {
-            // Diagonal 45-degree turn
-            const bendSize = Math.random() * 30 + 20;
-            const dirX = Math.random() > 0.5 ? 1 : -1;
-            const dirY = Math.random() > 0.5 ? 1 : -1;
-            currentX += bendSize * dirX;
-            currentY += bendSize * dirY;
+          if (isHorizontal) {
+            // Horizontal move
+            currentX += length * direction;
           } else {
-            // Straight segment
-            if (isHorizontal) {
-              currentX += length * dir;
-            } else {
-              currentY += length * dir;
-            }
+            // 45 degrees diagonal move (aesthetic circuit design)
+            currentX += length * direction * 0.707;
+            currentY += length * direction * 0.707;
           }
 
           // Constrain within borders
@@ -133,7 +115,7 @@ export default function TechBackground() {
           currentY = Math.max(20, Math.min(height - 20, currentY));
           
           points.push({ x: currentX, y: currentY });
-          isHorizontal = !isHorizontal; // Alternating segments
+          isHorizontal = !isHorizontal;
         }
 
         // Initialize pulses on trace
@@ -142,8 +124,8 @@ export default function TechBackground() {
         const numPulses = Math.floor(Math.random() * 2) + 1; // 1 or 2 pulses per trace
 
         for (let p = 0; p < numPulses; p++) {
-          pulses.push(Math.random() * -1.5); // Random delay offset (negative start)
-          pulseSpeeds.push(Math.random() * 0.002 + 0.0015); // Velocity of pulse
+          pulses.push(Math.random() * -1.5); // Random delay offset
+          pulseSpeeds.push(Math.random() * 0.002 + 0.0015); // Velocity
         }
 
         traces.push({
@@ -159,11 +141,13 @@ export default function TechBackground() {
     const animate = () => {
       ctx.clearRect(0, 0, width, height);
 
+      const isSolarActive = isSolarRef.current;
+      const speedMultiplier = isSolarActive ? 1.0 : 0.2; // Dim, slow pulses if grid energy is active
+
       traces.forEach((trace) => {
-        // Check mouse proximity to make it interactive
+        // Check mouse proximity
         let nearestToMouse = false;
-        if (mouse.x !== null && mouse.y !== null) {
-          // If mouse is near the start of the trace, trigger active state
+        if (mouse.x !== null && mouse.y !== null && isSolarActive) {
           const startPt = trace.points[0];
           const dx = mouse.x - startPt.x;
           const dy = mouse.y - startPt.y;
@@ -174,52 +158,52 @@ export default function TechBackground() {
         }
         trace.isActive = nearestToMouse;
 
-        // 1. Draw static copper circuit lines (faint background layout)
+        // 1. Draw static copper circuit lines
         ctx.beginPath();
         ctx.moveTo(trace.points[0].x, trace.points[0].y);
         for (let k = 1; k < trace.points.length; k++) {
           ctx.lineTo(trace.points[k].x, trace.points[k].y);
         }
-        ctx.strokeStyle = trace.isActive 
-          ? 'rgba(245, 182, 0, 0.25)' 
-          : 'rgba(71, 85, 105, 0.12)'; // Faint slate/gold trace lines
+        
+        const copperActiveColor = isSolarActive ? 'rgba(245, 182, 0, 0.25)' : 'rgba(156, 163, 175, 0.15)';
+        const copperDefaultColor = isSolarActive ? 'rgba(71, 85, 105, 0.12)' : 'rgba(71, 85, 105, 0.04)';
+        
+        ctx.strokeStyle = trace.isActive ? copperActiveColor : copperDefaultColor;
         ctx.lineWidth = trace.isActive ? 2 : 1.2;
         ctx.stroke();
 
-        // 2. Draw connector pads (circles at joints and ends)
+        // 2. Draw connector pads
         trace.points.forEach((pt, index) => {
           ctx.beginPath();
           if (index === 0) {
-            // Start node: solid circle
             ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
-            ctx.fillStyle = trace.isActive ? 'rgba(245, 182, 0, 0.6)' : 'rgba(71, 85, 105, 0.25)';
+            ctx.fillStyle = trace.isActive 
+              ? (isSolarActive ? 'rgba(245, 182, 0, 0.6)' : 'rgba(156, 163, 175, 0.4)') 
+              : 'rgba(71, 85, 105, 0.15)';
             ctx.fill();
           } else if (index === trace.points.length - 1) {
-            // End node: hollow via ring
             ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
-            ctx.strokeStyle = trace.isActive ? 'rgba(245, 182, 0, 0.6)' : 'rgba(71, 85, 105, 0.25)';
+            ctx.strokeStyle = trace.isActive 
+              ? (isSolarActive ? 'rgba(245, 182, 0, 0.6)' : 'rgba(156, 163, 175, 0.4)') 
+              : 'rgba(71, 85, 105, 0.15)';
             ctx.lineWidth = 1.5;
             ctx.stroke();
           }
         });
 
-        // 3. Draw animated current pulse nodes traveling along paths
+        // 3. Draw animated current pulse nodes
         trace.pulses.forEach((pulseProgress, pIdx) => {
-          // Increment progress of pulse
-          let newProgress = pulseProgress + trace.pulseSpeeds[pIdx];
+          let newProgress = pulseProgress + trace.pulseSpeeds[pIdx] * speedMultiplier;
 
-          // If mouse is near and active, speed up the electrical charge slightly
-          if (trace.isActive) {
+          if (trace.isActive && isSolarActive) {
             newProgress += 0.001;
           }
 
-          // Reset pulse if it reaches the end of the trace path
           if (newProgress >= 1) {
-            newProgress = -Math.random() * 1.5; // Reset with random delay
+            newProgress = -Math.random() * 1.5;
           }
           trace.pulses[pIdx] = newProgress;
 
-          // Only draw if pulse is currently visible (progress > 0)
           if (newProgress > 0) {
             const currentPos = getPointOnPath(trace.points, newProgress);
 
@@ -232,9 +216,14 @@ export default function TechBackground() {
               currentPos.y,
               7
             );
-            gradient.addColorStop(0, 'rgba(245, 182, 0, 0.9)'); // Hot core
-            gradient.addColorStop(0.3, 'rgba(245, 182, 0, 0.4)'); // Mid glow
-            gradient.addColorStop(1, 'rgba(245, 182, 0, 0.0)');  // Outer fade
+            
+            const haloColor0 = isSolarActive ? 'rgba(245, 182, 0, 0.9)' : 'rgba(148, 163, 184, 0.5)';
+            const haloColor1 = isSolarActive ? 'rgba(245, 182, 0, 0.4)' : 'rgba(148, 163, 184, 0.2)';
+            const haloColor2 = isSolarActive ? 'rgba(245, 182, 0, 0.0)' : 'rgba(148, 163, 184, 0.0)';
+
+            gradient.addColorStop(0, haloColor0);
+            gradient.addColorStop(0.3, haloColor1);
+            gradient.addColorStop(1, haloColor2);
 
             ctx.beginPath();
             ctx.arc(currentPos.x, currentPos.y, 8, 0, Math.PI * 2);
@@ -244,7 +233,7 @@ export default function TechBackground() {
             // Draw solid inner core
             ctx.beginPath();
             ctx.arc(currentPos.x, currentPos.y, 2.2, 0, Math.PI * 2);
-            ctx.fillStyle = '#ffffff'; // White electric hot core
+            ctx.fillStyle = isSolarActive ? '#ffffff' : '#64748b'; // White solar core vs dull grey coal core
             ctx.fill();
           }
         });
@@ -260,7 +249,7 @@ export default function TechBackground() {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseleave', handleMouseLeave);
+      document.removeEventListener('mouseleave', handleMouseLeave);
     };
   }, []);
 
