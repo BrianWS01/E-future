@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian-dark: #0d1b2a;
+  --color-obsidian-default: #0d1b2a;
+  --color-obsidian-light: #1b263b;
+  --color-electric-cyan: #f5b600;
+  --color-electric-blue: #475569;
+  --color-electric-emerald: #f5b600;
+  
+  --font-sans: "Exo 2", "Inter", sans-serif;
+  --font-display: "Exo 2", sans-serif;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0d1b2a;
+}
+::-webkit-scrollbar-thumb {
+  background: #1b263b;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #f5b60033;
+}
+
+/* Base style resets */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Glassmorphism utility card */
+.glass-panel {
+  background: rgba(27, 38, 59, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.glass-panel-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-panel-hover:hover {
+  background: rgba(27, 38, 59, 0.6);
+  border-color: rgba(245, 182, 0, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px -15px rgba(245, 182, 0, 0.2);
+}
+
+/* Energy Simulator Line Flow Animations */
+@keyframes energy-flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+.energy-line {
+  stroke-dasharray: 6 4;
+  animation: energy-flow 1s linear infinite;
+}
+
+.energy-line-slow {
+  stroke-dasharray: 8 6;
+  animation: energy-flow 2s linear infinite;
+}
+
+/* Glowing text & borders */
+.glow-cyan {
+  text-shadow: 0 0 10px rgba(245, 182, 0, 0.4);
+}
+
+.glow-emerald {
+  text-shadow: 0 0 10px rgba(245, 182, 0, 0.4);
+}
+
+.glow-border-cyan:hover {
+  border-color: rgba(245, 182, 0, 0.5);
+  box-shadow: 0 0 15px rgba(245, 182, 0, 0.15);
+}
