@@ -4,6 +4,7 @@ import Hero from './components/Hero';
 import Solutions from './components/Solutions';
 import TechStats from './components/TechStats';
 import BusinessModels from './components/BusinessModels';
+import ElectricalInstallations from './components/ElectricalInstallations';
 import EnergySimulator from './components/EnergySimulator';
 import Calculator from './components/Calculator';
 import ContactForm from './components/ContactForm';
@@ -34,6 +35,7 @@ function App() {
       <main className="flex-grow relative z-10">
         <Hero />
         <Solutions />
+        <ElectricalInstallations />
         <TechStats />
         <BusinessModels />
         <EnergySimulator />

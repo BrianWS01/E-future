@@ -60,6 +60,12 @@ export default function Header() {
             Soluções
           </button>
           <button
+            onClick={() => scrollToSection('instalacoes')}
+            className="text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-electric-cyan transition-colors cursor-pointer"
+          >
+            Instalações
+          </button>
+          <button
             onClick={() => scrollToSection('segments')}
             className="text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-electric-cyan transition-colors cursor-pointer"
           >
@@ -118,6 +124,12 @@ export default function Header() {
             className="text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-electric-cyan py-1.5"
           >
             Soluções
+          </button>
+          <button
+            onClick={() => scrollToSection('instalacoes')}
+            className="text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-electric-cyan py-1.5"
+          >
+            Instalações
           </button>
           <button
             onClick={() => scrollToSection('segments')}

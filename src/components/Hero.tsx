@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 
 interface Scenario {
@@ -33,13 +33,6 @@ export default function Hero() {
     }, 250);
   };
 
-  // Auto rotate tabs every 10 seconds if user is idle
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveTab((prev) => (prev + 1) % scenarios.length);
-    }, 12000);
-    return () => clearInterval(timer);
-  }, []);
 
   const scenarios: Scenario[] = [
     {
@@ -272,15 +265,18 @@ export default function Hero() {
             {scenarios.map((scenario, index) => (
               <button
                 key={index}
+                type="button"
                 onClick={() => handleTabChange(index)}
                 className={`py-3.5 px-4 rounded-xl text-left border transition-all duration-300 relative overflow-hidden group cursor-pointer ${
                   activeTab === index
-                    ? 'bg-cyan-500/5 border-electric-cyan text-white'
-                    : 'bg-transparent border-white/5 text-slate-400 hover:text-slate-200 hover:bg-white/5'
+                    ? 'bg-electric-cyan/10 border-electric-cyan text-white shadow-[0_0_15px_rgba(245,182,0,0.15)]'
+                    : 'bg-slate-900/40 border-white/10 text-slate-400 hover:text-white hover:bg-white/5 hover:border-white/20'
                 }`}
               >
                 <div className="flex flex-col">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-0.5">
+                  <span className={`text-[10px] font-bold uppercase tracking-widest block mb-0.5 transition-colors ${
+                    activeTab === index ? 'text-electric-cyan' : 'text-slate-500 group-hover:text-slate-400'
+                  }`}>
                     0{index + 1}
                   </span>
                   <span className="font-display font-extrabold text-sm sm:text-xs tracking-wide">
@@ -288,9 +284,9 @@ export default function Hero() {
                   </span>
                 </div>
 
-                {/* Micro-loading progress bar active tab indicator */}
+                {/* Solid bottom active button indicator bar */}
                 {activeTab === index && (
-                  <div className="absolute bottom-0 left-0 w-full h-[2px] bg-electric-cyan animate-[width-load_12s_linear_infinite]" />
+                  <div className="absolute bottom-0 left-0 w-full h-[3px] bg-electric-cyan rounded-full" />
                 )}
               </button>
             ))}
